@@ -34,14 +34,14 @@ outputs = { self, nixpkgs, cl-nix-forge }:
   };
 #+end_src
 
-=version = cl.fromAsdSystem ./my-app.asd= reads the =:version= your =.asd= already declares, so a release edits one file. See [[file:reference/versions.org::*=fromAsdSystem=][=fromAsdSystem=]].
+~version = cl.fromAsdSystem ./my-app.asd~ reads the =:version= your =.asd= already declares, so a release edits one file. See [[file:reference/versions.org::*=fromAsdSystem=][=fromAsdSystem=]].
 
 =lispDependencies= is a /Lisp/ dependency list. It resolves into =CL_SOURCE_REGISTRY= and never into =buildInputs=. =buildInputs= and =nativeBuildInputs= keep their ordinary Nix meanings and are still available to you.
 
 =fromNixpkgsLisp= requires =lispImplementation= explicitly. The package it wraps contains fasls belonging to exactly one implementation, and a consumer built with another one has to fail during evaluation rather than ask ASDF to rewrite files inside the immutable store. See [[file:reference/dependencies.org::*=fromNixpkgsLisp=][Dependencies]].
 
 * Filter the source
-=src = ./.= hashes everything in the directory, including the =.fasl= files a local =sbcl --script run-tests.lisp= wrote there. Use [[file:reference/building.org::*=mkLispSource=][=mkLispSource=]] instead:
+~src = ./.~ hashes everything in the directory, including the =.fasl= files a local =sbcl --script run-tests.lisp= wrote there. Use [[file:reference/building.org::*=mkLispSource=][=mkLispSource=]] instead:
 
 #+begin_src nix
 src = cl.mkLispSource { root = ./.; };
@@ -91,7 +91,7 @@ apps.${system}.my-cli = cl.mkApp { drv = self.packages.${system}.my-cli; };
 
 What a binary /is/ stays in the =.asd=: =:build-operation=, =:entry-point= and =:build-pathname= have no Nix option here, because a system with two places to declare its own entry point has two places to disagree. See [[file:reference/outputs.org::*=mkExecutable=][=mkExecutable=]].
 
-Add =installSource = true;= when the image loads a system at run time rather than only running what was dumped into it. It installs the sources and their dependency closure under =$out/share/common-lisp/source/=; an image can use that directory as its ASDF source registry root. See [[file:reference/outputs.org::*What =$out= contains, and what an image may assume][what =$out= contains]].
+Add ~installSource = true;~ when the image loads a system at run time rather than only running what was dumped into it. It installs the sources and their dependency closure under =$out/share/common-lisp/source/=; an image can use that directory as its ASDF source registry root. See [[file:reference/outputs.org::*What =$out= contains, and what an image may assume][what =$out= contains]].
 
 * The rest of a flake
 [[file:reference/outputs.org][Flake outputs and delivery]] covers =mkTestApp= (=nix run .#test=), =mkOverlay=, =mkDevShell=, =mkOrgsiteDocs= and =collect= — the outputs a downstream repository writes once and then stops thinking about. [[file:guide/examples.org][=examples/flake-outputs/=]] is a worked version of exactly that surface.

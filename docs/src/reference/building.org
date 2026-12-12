@@ -47,7 +47,7 @@ There are four, and they are not interchangeable.
 Every dependency built by cl-nix-forge carries the implementation that produced its fasls. A consumer using a different one is an evaluation error rather than a request that ASDF rewrite fasls inside the immutable store.
 
 ** What the result carries
-Beyond the derivation itself: =enableCheck= (the same derivation with =doCheck = true=, which every check helper builds on), =lispSystems=, =registryPath= (the resolved, colon-joined =CL_SOURCE_REGISTRY=), =nativeLibraries= (transitive), =clNixForgeLispImplementation=, and =ancestry=.
+Beyond the derivation itself: =enableCheck= (the same derivation with ~doCheck = true~, which every check helper builds on), =lispSystems=, =registryPath= (the resolved, colon-joined =CL_SOURCE_REGISTRY=), =nativeLibraries= (transitive), =clNixForgeLispImplementation=, and =ancestry=.
 
 =meta.broken= propagates: a derivation is broken if any dependency in its closure is.
 
@@ -88,7 +88,7 @@ src = cl.mkLispSource { root = ./.; };
 ** Why an allowlist
 A denylist over =lib.cleanSourceFilter= is the shape every downstream repo reached independently, and it is wrong in both directions — silently, in both directions.
 
-*Too permissive.* =cleanSourceFilter= keeps =.fasl= and =.core= (it only drops =.o=/=.so=), keeps any directory whose name merely starts with =result=, and cannot predict the next artefact directory a tool creates. A working tree that has had =sbcl --script run-tests.lisp= run in it therefore hashes differently from a clean checkout, so every local test run invalidates the whole build. Not hypothetical: =cl-weave='s tree accumulates =coverage-report-*/= and =watch-forward-dependencies-*/= directories that no denylist written before those tools existed could have named.
+*Too permissive.* =cleanSourceFilter= keeps =.fasl= and =.core= (it only drops =.o= / =.so=), keeps any directory whose name merely starts with =result=, and cannot predict the next artefact directory a tool creates. A working tree that has had =sbcl --script run-tests.lisp= run in it therefore hashes differently from a clean checkout, so every local test run invalidates the whole build. Not hypothetical: =cl-weave='s tree accumulates =coverage-report-*/= and =watch-forward-dependencies-*/= directories that no denylist written before those tools existed could have named.
 
 *Too restrictive, apparently.* =cl-prolog-kit='s filter re-includes =t/= with a note that =cleanSourceFilter= drops it. It does not — nixpkgs' =lib/sources.nix= has no rule matching =t=. The test sources really were missing, but because they were untracked in a Git-backed flake input, which the same comment goes on to say a filter cannot fix. A denylist gives no way to tell those two causes apart. An allowlist makes the question moot: =t/= is kept by the same rule that keeps =src/=, with no clause of its own.
 

@@ -31,16 +31,16 @@ packages.${system}.my-cli = cl.mkExecutable {
 
 =args.pname= controls the installed executable name and may differ from =lispSystem=. Exactly one system must be named, via =lispSystem= or a single-element =lispSystems=; anything else is an evaluation error.
 
-=args.version=, when present, reaches the store path (=…-my-cli-1.0.1=) and the derivation's =pname=/=version=, so a delivered binary can be told apart from the previous release's by path, and [[*=mkOverlay=][=mkOverlay=]] can name it without re-parsing anything.
+=args.version=, when present, reaches the store path (=…-my-cli-1.0.1=) and the derivation's =pname= / =version=, so a delivered binary can be told apart from the previous release's by path, and [[*=mkOverlay=][=mkOverlay=]] can name it without re-parsing anything.
 
-If you are writing a whole package's flake, =mkPackageFlake='s =executable= argument calls this for you from the arguments it already resolved, so the package's =pname=, =version=, =src=, =meta= and =lispDependencies= are spelled once rather than twice. Reach for =mkExecutable= directly for a delivery that argument cannot express — and pass =args = ctx.lispDerivationArgs= when you do, rather than restating the package.
+If you are writing a whole package's flake, =mkPackageFlake='s =executable= argument calls this for you from the arguments it already resolved, so the package's =pname=, =version=, =src=, =meta= and =lispDependencies= are spelled once rather than twice. Reach for =mkExecutable= directly for a delivery that argument cannot express — and pass ~args = ctx.lispDerivationArgs~ when you do, rather than restating the package.
 
 ** What =$out= contains, and what an image may assume
 This contract is written down because its absence was a bug: an image that resolved its own ASDF source root by looking for =share/common-lisp/source/= under its installation prefix found nothing, fell back to the build-time source directory, and died with =Failed to find the TRUENAME of /nix/var/nix/builds/nix-…/src/package.lisp= the first time it re-loaded one of its own systems. Both sides were individually correct and disagreed silently.
 
-=$out= always contains =$out/bin/<pname>= — the entry point, and =meta.mainProgram=. It is the real executable =program-op= produced, unless the delivery has native libraries to resolve at run time, in which case it is a thin =makeWrapper= shim around that executable (see [[file:dependencies.org::*=nativeLibraryWrapperArgs=][Dependencies and native libraries]]): baking a search path into =DYLD_LIBRARY_PATH=/=LD_LIBRARY_PATH= has no representation inside the binary itself.
+=$out= always contains =$out/bin/<pname>= — the entry point, and =meta.mainProgram=. It is the real executable =program-op= produced, unless the delivery has native libraries to resolve at run time, in which case it is a thin =makeWrapper= shim around that executable (see [[file:dependencies.org::*=nativeLibraryWrapperArgs=][Dependencies and native libraries]]): baking a search path into =DYLD_LIBRARY_PATH= / =LD_LIBRARY_PATH= has no representation inside the binary itself.
 
-With =installSource = true= it also contains:
+With ~installSource = true~ it also contains:
 
 #+begin_example
 $out/share/common-lisp/source/<pname>/     args.src, verbatim
@@ -76,7 +76,7 @@ Nix owns the /invocation/ of the Lisp that performs the dump. Two knobs are not 
 ** Darwin, and why no code-signing step is needed
 =mkExecutable= drives the same =asdf:program-op= path on aarch64-darwin as on every other declared platform. An earlier revision fell back to a plain, non-executable =.core= via =save-lisp-and-die= wrapped in =sbcl --core= with =makeWrapper= on Darwin with SBCL, on the strength of one observation that =program-op= had not produced a binary within five minutes. That observation did not reproduce: rebuilding the exact same =lispDerivation= invocation this function uses against a current nixpkgs SBCL on aarch64-darwin produced a working executable in seconds, every time tried; see [[file:../project/platform-coverage.org][Platform coverage]] for what is and is not verified about this now.
 
-No =sigtool=/=codesign= step is needed to make the delivered binary runnable. =codesign -dv= on a freshly built binary reports =flags=0x20002(adhoc,linker-signed)=: nixpkgs' SBCL runtime is already ad-hoc/linker-signed the way every locally linked Mach-O binary is on modern macOS, and =save-lisp-and-die :executable t= (what =program-op= calls on SBCL) writes the delivered image by appending the dumped heap to a copy of that already-signed runtime, so the signature travels with it.
+No =sigtool= / =codesign= step is needed to make the delivered binary runnable. =codesign -dv= on a freshly built binary reports ~flags=0x20002(adhoc,linker-signed)~: nixpkgs' SBCL runtime is already ad-hoc/linker-signed the way every locally linked Mach-O binary is on modern macOS, and =save-lisp-and-die :executable t= (what =program-op= calls on SBCL) writes the delivered image by appending the dumped heap to a copy of that already-signed runtime, so the signature travels with it.
 
 * =mkApp=
 A flake =apps.<system>.<name>= entry for a derivation that already knows which of its binaries is the interesting one.
@@ -157,7 +157,7 @@ That last one: =lispDerivation= exports its search path by having its =shellHook
 
 =ASDF_OUTPUT_TRANSLATIONS= is left alone. The build sets it to the identity mapping so fasls land beside their sources and the output stays reusable as a registry entry; a REPL wants the opposite, because fasls dropped into the working tree are precisely the artefacts =mkLispSource= then has to keep back out of the store. Left unset, ASDF caches under =~/.cache/common-lisp=.
 
-The registry it exports is =drv='s, so =drv= decides whether =lispCheckDependencies= are on it: =lispDerivation= resolves them only when =doCheck= is true and drops them entirely when it is not. Pass =drv = myApp.enableCheck= — the same derivation with checks on, which is also what [[file:checks.org::*=mkScriptCheck=][=mkScriptCheck=]] builds a check from — whenever the shell is meant to run the suite, or the test system will not load in it. That costs no build: =inputsFrom= takes a derivation's /inputs/, not its output, so nothing realises =enableCheck= itself; the check dependencies are pulled in, and the check that runs the suite builds those anyway. =mkPackageFlake='s generated =devShells.default= does exactly this.
+The registry it exports is =drv='s, so =drv= decides whether =lispCheckDependencies= are on it: =lispDerivation= resolves them only when =doCheck= is true and drops them entirely when it is not. Pass ~drv = myApp.enableCheck~ — the same derivation with checks on, which is also what [[file:checks.org::*=mkScriptCheck=][=mkScriptCheck=]] builds a check from — whenever the shell is meant to run the suite, or the test system will not load in it. That costs no build: =inputsFrom= takes a derivation's /inputs/, not its output, so nothing realises =enableCheck= itself; the check dependencies are pulled in, and the check that runs the suite builds those anyway. =mkPackageFlake='s generated =devShells.default= does exactly this.
 
 An =extraPackages= Lisp built with =pkgs.sbcl.withPackages= composes because =mkShell= puts =packages= ahead of everything from =inputsFrom= on =PATH=, so the wrapped Lisp wins over the plain one the derivation pulls in. Nixpkgs builds that wrapper with =--prefix CL_SOURCE_REGISTRY= rather than =--set=, so its packages prepend to the registry exported here rather than replacing it.
 
@@ -173,7 +173,17 @@ packages.${system}.docs = cl.mkOrgsiteDocs {
 };
 #+end_src
 
-The optional =fileset= selects files under =root=. Set =siteDir= to the site directory relative to =root= when it is not the root itself. The optional =pname=, =version=, and =meta= set the derivation identity. orgsite validates links and navigation during every build.
+| Argument | Default | Effect |
+|----------+---------+--------|
+| =root= | required | Source root, containing the site or its parent directory |
+| =orgsite= | required | orgsite derivation for the target system |
+| =fileset= | =null= | Select files under =root=; =null= includes the root |
+| =siteDir= | ="."= | Site directory relative to =root=; set it when the site is below the source root |
+| =pname= | ="docs-site"= | Package name, conventionally =<project>-docs= |
+| =version= | ="unstable"= | Package version |
+| =meta= | ={ }= | Package metadata, such as description, homepage and license |
+
+The caller supplies the identity because the site is published as a package under the project name and version. Using =fromAsdSystem= for =version= keeps the ASDF system as the release version source. orgsite validates links and navigation during every build; this documentation site itself is built by =mkOrgsiteDocs=.
 
 When upgrading an existing integration, use =mkOrgsiteDocs= with the system-specific orgsite package and remove the previous configuration-file and =strict= arguments. For =mkPackageFlake=, pass the orgsite flake as =docs.orgsite=; the preset selects the package for each system.
 
@@ -219,22 +229,22 @@ Exactly the org standard's required-output table, per declared system, and nothi
 |---------------------+----------------------------------------------------------------------+--------------------------|
 | =packages.<pname>=  | [[file:building.org::*=lispDerivation=][=lispDerivation=]]           | always                   |
 | =packages.default=  | alias for =<pname>= — or the CLI                                     | always                   |
-| =packages.docs=     | [[*=mkOrgsiteDocs=][=mkOrgsiteDocs=]]                                      | =docs != null=           |
+| =packages.docs=     | [[*=mkOrgsiteDocs=][=mkOrgsiteDocs=]]                                      | ~docs != null~           |
 | =checks.default=    | [[file:checks.org::*=mkScriptCheck=][=mkScriptCheck=]] over =runner= | always                   |
-| =checks.docs=       | asserts the site emitted an =index.html=                  | =docs != null=           |
-| =checks.formatting= | the treefmt gate                                                     | =treefmt != null=        |
+| =checks.docs=       | asserts the site emitted an =index.html=                  | ~docs != null~           |
+| =checks.formatting= | the treefmt gate                                                     | ~treefmt != null~        |
 | =apps.test=         | [[*=mkTestApp=][=mkTestApp=]]                                        | always                   |
 | =apps.default=      | alias for =test= — or the CLI                                        | always                   |
-| =apps.<pname>=      | [[*=mkApp=][=mkApp=]] over the CLI                                   | =executable != null=     |
+| =apps.<pname>=      | [[*=mkApp=][=mkApp=]] over the CLI                                   | ~executable != null~     |
 | =devShells.default= | [[*=mkDevShell=][=mkDevShell=]]                                      | always                   |
-| =formatter=         | the same treefmt eval =checks.formatting= uses                       | =treefmt != null=        |
-| =overlays.default=  | [[*=mkOverlay=][=mkOverlay=]]                                        | =overlayPackages != [ ]= |
+| =formatter=         | the same treefmt eval =checks.formatting= uses                       | ~treefmt != null~        |
+| =overlays.default=  | [[*=mkOverlay=][=mkOverlay=]]                                        | ~overlayPackages != [ ]~ |
 
 Two of those rows are decisions rather than plumbing:
 
 =packages.<pname>= is the ASDF *system* even when a CLI is delivered, because that is the entry a downstream =lispDependencies= needs; =packages.default= is what =nix build .= produces and what the overlay publishes, which for a package that ships a binary is the binary.
 
-=devShells.default= is built from the *check-enabled* derivation. The documented contributor loop is =nix develop= then =sbcl --script run-tests.lisp= — the same runner =checks.default= drives — and a shell built from the =doCheck = false= derivation has no =lispCheckDependencies= on its registry, so a package whose test system depends on a sibling gets a shell that cannot load its own test system. It costs no extra build: =mkShell='s =inputsFrom= takes a derivation's inputs, not its output.
+=devShells.default= is built from the *check-enabled* derivation. The documented contributor loop is =nix develop= then =sbcl --script run-tests.lisp= — the same runner =checks.default= drives — and a shell built from the ~doCheck = false~ derivation has no =lispCheckDependencies= on its registry, so a package whose test system depends on a sibling gets a shell that cannot load its own test system. It costs no extra build: =mkShell='s =inputsFrom= takes a derivation's inputs, not its output.
 
 =systems= is iterated with =lib.genAttrs=, not flake-utils: the caller's list is the whole truth about which platforms exist, so an output for an undeclared system cannot exist.
 
@@ -249,7 +259,7 @@ Two of those rows are decisions rather than plumbing:
 | =lispSystem=                          | =pname=                  | The ASDF system name, when it differs                                  |
 | =meta=                                | ={ }=                    | The package's meta; also the docs site's, minus =mainProgram=          |
 | =nixpkgs=                             | =null=                   | The caller's nixpkgs input; used only by the default =pkgsFor=         |
-| =pkgsFor=                             | =import nixpkgs { … }=   | Override to apply =config=/=overlays= in one place                     |
+| =pkgsFor=                             | =import nixpkgs { … }=   | Override to apply =config= / =overlays= in one place                     |
 | =forgeFor=                            | this library, per system | Override to hand in an instance you already have                       |
 | =src=                                 | =null=                   | A ready-made source, bypassing =mkLispSource= entirely                 |
 | =sourceInclude= / =sourceExclude=     | =[ ]=                    | =mkLispSource='s escape hatches                                        |
@@ -284,7 +294,7 @@ Every argument spelled =ctx -> …= above receives:
 | =lispDerivationArgs=   | The exact attrset handed to =lispDerivation=                                 |
 | =generated=            | This preset's own output set for the system                                  |
 
-=lispDerivationArgs= is what makes a hand-rolled delivery cheap: it is by definition what =mkExecutable='s =args= wants, so =ctx.cl.mkExecutable { args = ctx.lispDerivationArgs; … }= from =overrideOutputs= still spells the package's identity once. =generated= lets an override /wrap/ what it replaces — =generated.checks.default.overrideAttrs …= — instead of rebuilding it.
+=lispDerivationArgs= is what makes a hand-rolled delivery cheap: it is by definition what =mkExecutable='s =args= wants, so ~ctx.cl.mkExecutable { args = ctx.lispDerivationArgs; … }~ from =overrideOutputs= still spells the package's identity once. =generated= lets an override /wrap/ what it replaces — =generated.checks.default.overrideAttrs …= — instead of rebuilding it.
 
 ** Two escape hatches, not one
 =extraOutputs= and =overrideOutputs= take the same shape and differ only in what they assert:

@@ -39,13 +39,13 @@ The caller is expected to store the /result/ as =me='s own =passthru.ancestry=, 
 
 =_depsMap=
 
-: =deps= as a ={ <key> = derivation; }= map. Internal, used by dependents' own =ancestryWalker= calls to fold this subtree in at O(1) rather than re-walking it.
+: =deps= as a ~{ <key> = derivation; }~ map. Internal, used by dependents' own =ancestryWalker= calls to fold this subtree in at O(1) rather than re-walking it.
 
 ** How =lispDerivation= keys it
 Source identity alone would incorrectly merge SBCL and ECL fasls, so the key is source identity /plus/ implementation name, the Lisp package's own identity, the host platform, =lispAsdPath=, =lispBuildOp=, any caller =CL_SOURCE_REGISTRY=, =doCheck=, and the dependency closures. A source tree can safely share compiled output only when every registry entry that can affect compilation is identical.
 
 * =unionAttrsBy=
-Union many ={ <key> = value; }= attrsets into one, resolving a collision on the same key by folding every value sharing that key through =combine=, left to right.
+Union many ~{ <key> = value; }~ attrsets into one, resolving a collision on the same key by folding every value sharing that key through =combine=, left to right.
 
 #+begin_src nix
 cl.unionAttrsBy combine [ attrsA attrsB attrsC ]

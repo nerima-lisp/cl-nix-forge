@@ -1,5 +1,12 @@
 { lib, pkgs }:
 {
+  #   root     :: source root containing the site or its parent directory.
+  #   orgsite  :: orgsite derivation for the target system.
+  #   fileset  :: fileset ? null -- select files under root; null uses root.
+  #   siteDir  :: String ? "." -- site directory relative to root.
+  #   pname    :: String ? "docs-site" -- site package name.
+  #   version  :: String ? "unstable" -- site package version.
+  #   meta     :: attrs ? { } -- site package metadata.
   mkOrgsiteDocs =
     {
       root,

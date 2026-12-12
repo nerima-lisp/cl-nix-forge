@@ -1,5 +1,5 @@
 #+TITLE: Checks and coverage
-The builders that build or run Lisp code (=mkTestCheck=, =mkScriptCheck=, =mkCommandCheck= and =mkCoverageReport=) use =lispDerivation='s own [[file:building.org::*What the result carries][=enableCheck=]], which sets =doCheck = true=. Each check process uses the derivation's build environment, including its resolved [[file:building.org::*Implementation and operation arguments][=CL_SOURCE_REGISTRY=]], [[file:building.org::*Dependency arguments][=lispCheckDependencies=]], transitive native-library environment, and writable working tree. =mkCommandCheck= and =mkCoverageReport= define their =$out= contents separately, as described below.
+The builders that build or run Lisp code (=mkTestCheck=, =mkScriptCheck=, =mkCommandCheck= and =mkCoverageReport=) use =lispDerivation='s own [[file:building.org::*What the result carries][=enableCheck=]], which sets ~doCheck = true~. Each check process uses the derivation's build environment, including its resolved [[file:building.org::*Implementation and operation arguments][=CL_SOURCE_REGISTRY=]], [[file:building.org::*Dependency arguments][=lispCheckDependencies=]], transitive native-library environment, and writable working tree. =mkCommandCheck= and =mkCoverageReport= define their =$out= contents separately, as described below.
 
 =mkScriptCheck=, =mkCommandCheck= and =mkCoverageReport= all accept =timeoutSeconds= (default =null=, meaning no limit) and =killAfterSeconds= (default =30=). SBCL defers signals to safepoints, so a tight compiled loop outlives a bare SIGTERM; the grace period escalates to SIGKILL rather than letting the run fall through to the enclosing CI job timeout, where the failure is no longer attributable.
 
@@ -202,13 +202,13 @@ checks.${system} = cl.mkCheckMatrix {
 
 | Argument       | Default      | Effect                                                                                                                               |
 |----------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------|
-| =args=         | required     | The attrset you would pass to =lispDerivation=, *without* =lisp=/=lispImplementation=/=doCheck= — this function sets those per entry |
+| =args=         | required     | The attrset you would pass to =lispDerivation=, *without* =lisp= / =lispImplementation= / =doCheck= — this function sets those per entry |
 | =lisps=        | =[ "sbcl" ]= | Which implementations to run under; each must be a key of =lispPackages=                                                             |
-| =lispPackages= | required     | ={ <name> = derivation; }= — the package for each name                                                                               |
+| =lispPackages= | required     | ~{ <name> = derivation; }~ — the package for each name                                                                               |
 | =externalBins= | =[ ]=        | Non-Lisp tools the suite shells out to, added to every entry's =nativeBuildInputs=                                                   |
-| =expect=       | ={ }=        | ={ <name> = { skip ? false; expectedFailure ? false; }; }=                                                                           |
+| =expect=       | ={ }=        | ~{ <name> = { skip ? false; expectedFailure ? false; }; }~                                                                           |
 
-Returns ={ "<name>-check-<lisp>" = derivation; }=, one entry per non-skipped implementation, meant to be spliced into =checks.<system>=. The base name is =args.pname=, or =args.lispSystems= (falling back to =args.lispSystem=) joined with =-=.
+Returns ~{ "<name>-check-<lisp>" = derivation; }~, one entry per non-skipped implementation, meant to be spliced into =checks.<system>=. The base name is =args.pname=, or =args.lispSystems= (falling back to =args.lispSystem=) joined with =-=.
 
 =lispPackages= is kept separate from the =lisps= name list so the same name set can point at different package sources — nixpkgs stable versus a nightly override — without touching call sites. A name with no entry is an error naming the missing key.
 

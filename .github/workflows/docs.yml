@@ -36,7 +36,6 @@ jobs:
           cachix-cache: ${{ vars.CACHIX_CACHE }}
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      # The docs package builds the site with orgsite.
       - name: Build documentation
         run: |
           set -euo pipefail

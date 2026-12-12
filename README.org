@@ -1,5 +1,5 @@
 #+TITLE: cl-nix-forge
-[[https://github.com/nerima-lisp/cl-nix-forge/actions/workflows/ci.yml][[[https://github.com/nerima-lisp/cl-nix-forge/actions/workflows/ci.yml/badge.svg?branch=main]] (CI)]] [[file:LICENSE][[[https://img.shields.io/badge/License-MIT-blue.svg]] (License: MIT)]] [[file:docs/src/index.org][[[https://img.shields.io/badge/docs-orgsite-0a7a5a]] (Documentation)]]
+[[https://github.com/nerima-lisp/cl-nix-forge/actions/workflows/ci.yml][https://github.com/nerima-lisp/cl-nix-forge/actions/workflows/ci.yml/badge.svg?branch=main]] [[file:LICENSE][https://img.shields.io/badge/License-MIT-blue.svg]] [[file:docs/src/index.org][https://img.shields.io/badge/docs-orgsite-0a7a5a.svg]]
 
 =cl-nix-forge= is a Nix flake-library for building, testing, and composing Common Lisp (ASDF) systems as Nix derivations — the same role [[https://github.com/ipetkov/crane][=crane=]] plays for Rust/Cargo.
 
