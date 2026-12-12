@@ -1,5 +1,5 @@
 # This library's own documentation site, built by this library's own
-# `mkDocsSite`. A Nix docs helper whose author hand-rolled a derivation to
+# `mkOrgsiteDocs`. A Nix docs helper whose author hand-rolled a derivation to
 # build its own docs would be evidence against the helper.
 #
 # Shaped like `examples/*/default.nix` -- `{ cl, pkgs, lib }` in, `packages`
@@ -8,6 +8,8 @@
 {
   cl,
   lib,
+  pkgs,
+  orgsite,
   ...
 }:
 let
@@ -31,8 +33,9 @@ let
   # unavailable under pure evaluation.
   version = lib.removeSuffix "\n" (builtins.readFile ../VERSION);
 
-  site = cl.mkDocsSite {
+  site = cl.mkOrgsiteDocs {
     root = ./.;
+    orgsite = orgsite.packages.${pkgs.stdenv.hostPlatform.system}.default;
     pname = "cl-nix-forge-docs";
     inherit version;
     meta = {
@@ -46,7 +49,7 @@ in
   packages.docs = site;
 
   # `checks.docs` and `packages.docs` are the same derivation.
-  # `mkdocs build --strict` turns a broken link or a page missing from the
+  # `orgsite build` turns a broken link or a page missing from the
   # nav into a build failure, and without it in `checks` the first sign of a
   # broken docs tree would be a failed deploy after the merge.
   checks.docs = site;

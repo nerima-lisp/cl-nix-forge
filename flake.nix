@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    orgsite.url = "github:nerima-lisp/orgsite/e871df93e622a5f0d4f42422ca2ab0a70af7d4ed";
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -14,6 +15,7 @@
       self,
       nixpkgs,
       treefmt-nix,
+      orgsite,
       ...
     }:
     let
@@ -44,7 +46,7 @@
       # them are examples, which double as this library's test suite; `docs`
       # is not an example but has the same shape, so this
       # repository's own documentation site is built by this repository's own
-      # `mkDocsSite` and is gated by the same duplicate-name guard.
+      # `mkOrgsiteDocs` and is gated by the same duplicate-name guard.
       contributorsFor =
         system:
         let
@@ -52,10 +54,18 @@
           cl = clFor system;
           call =
             path:
-            import path {
-              inherit cl pkgs;
-              inherit (pkgs) lib;
-            };
+            import path (
+              {
+                inherit cl pkgs;
+                inherit (pkgs) lib;
+              }
+              // pkgs.lib.optionalAttrs (builtins.elem path [
+                ./docs
+                ./examples/flake-outputs
+                ./examples/org-preset
+                ./examples/simple-library
+              ]) { inherit orgsite; }
+            );
         in
         {
           docs = call ./docs;
@@ -124,22 +134,22 @@
             touch "$out"
           '';
 
-      # docs/src/reference/api.md and lib/default.nix are supposed to name the
+      # docs/src/reference/api.org and lib/default.nix are supposed to name the
       # same attributes. Until this check nothing held them to it, and the gap
       # was not theoretical: `mkPackageFlake` was exported in v0.3.0 and
       # referred to by name on three pages while having no row in the index
       # until v0.4.1, and `asdSystemDependencies` repeated the failure exactly.
       #
-      # A substring search per attribute, not a table parse. A markdown parser
+      # A substring search per attribute, not a table parse. An Org parser
       # would be a second thing to keep correct, and the failure it would buy
       # -- a row filed under the wrong group -- is not the failure that has
       # happened twice.
       #
-      # The needle is the linked form `[`<name>`](`, not a bare `<name>`,
+      # The needle is the linked Org description, not a bare name,
       # because a bare mention is exactly what `mkPackageFlake` already had:
       # matching prose would have called that state documented. Every row in
       # the index links its function to the entry on its group's page, so the
-      # linked form is what "has a row" means here. `mkdocs build --strict`
+      # linked form is what "has a row" means here. `orgsite build`
       # (checks.docs) then rejects a row whose anchor does not resolve, which
       # is the other half of the invariant.
       #
@@ -150,13 +160,13 @@
         system:
         let
           pkgs = pkgsFor system;
-          index = builtins.readFile ./docs/src/reference/api.md;
-          undocumented = builtins.filter (name: !(pkgs.lib.hasInfix "[`${name}`](" index)) (
+          index = builtins.readFile ./docs/src/reference/api.org;
+          undocumented = builtins.filter (name: !(pkgs.lib.hasInfix "][=${name}=]]" index)) (
             builtins.attrNames (clFor system)
           );
         in
         assert pkgs.lib.assertMsg (undocumented == [ ])
-          "flake.nix: docs/src/reference/api.md has no row for ${nixpkgs.lib.concatStringsSep ", " undocumented} -- exported by lib/default.nix, so the API index is incomplete";
+          "flake.nix: docs/src/reference/api.org has no row for ${nixpkgs.lib.concatStringsSep ", " undocumented} -- exported by lib/default.nix, so the API index is incomplete";
         pkgs.runCommand "api-index-contract" { } "touch $out";
     in
     {
@@ -255,7 +265,7 @@
           # Restated here rather than left to `mergeAttr`. docs/default.nix
           # already contributes this exact derivation, but only at evaluation
           # time, so nothing reading flake.nix -- a reviewer or
-          # check-conformance.sh -- could see that the `mkdocs build --strict`
+          # check-conformance.sh -- could see that the `orgsite build`
           # gate was wired at all. Same derivation, no second build.
           docs = contributors.docs.checks.docs;
         }

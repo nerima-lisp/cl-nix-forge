@@ -41,7 +41,7 @@
   #                 does should add them explicitly.
   #   include    :: [ fileset ] ? [ ] -- other files the build
   #                 reads: `:static-file` fixtures, a CFFI grovel `.h`, the
-  #                 `docs/` tree a `mkDocsSite` shares this source with.
+  #                 `docs/` tree a `mkOrgsiteDocs` shares this source with.
   #   exclude    :: [ fileset ] ? [ ] -- subtracted last, for the rare
   #                 vendored-source-tree-we-do-not-build case.
   #

@@ -1,0 +1,6 @@
+#+TITLE: forge-demo
+#+DESCRIPTION: Example documentation
+#+SITE_URL: https://example.org/forge-demo/
+#+REPO_URL: https://github.com/nerima-lisp/cl-nix-forge
+
+- [[file:src/index.org][Home]]

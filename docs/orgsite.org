@@ -1,0 +1,22 @@
+#+TITLE: cl-nix-forge
+#+DESCRIPTION: crane for Common Lisp/ASDF, a Nix flake library for building, testing, and composing ASDF systems.
+#+SITE_URL: https://nerima-lisp.github.io/cl-nix-forge/
+#+REPO_URL: https://github.com/nerima-lisp/cl-nix-forge
+
+- [[file:src/index.org][Home]]
+- [[file:src/getting-started.org][Getting started]]
+- Guide
+  - [[file:src/guide/why.org][Why cl-nix-forge]]
+  - [[file:src/guide/non-goals.org][Non-goals]]
+  - [[file:src/guide/examples.org][Examples]]
+- Reference
+  - [[file:src/reference/api.org][API index]]
+  - [[file:src/reference/building.org][Building systems]]
+  - [[file:src/reference/dependencies.org][Dependencies and native libraries]]
+  - [[file:src/reference/checks.org][Checks and coverage]]
+  - [[file:src/reference/outputs.org][Flake outputs and delivery]]
+  - [[file:src/reference/versions.org][Reading a .asd]]
+  - [[file:src/reference/internals.org][Internals]]
+- Project
+  - [[file:src/project/platform-coverage.org][Platform coverage]]
+  - [[file:src/project/release-process.org][Release process]]

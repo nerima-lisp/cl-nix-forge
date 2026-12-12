@@ -1,0 +1,2 @@
+#+TITLE: forge-preset (repo-rooted docs)
+The source fileset includes the site and a changelog at the repository root.

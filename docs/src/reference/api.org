@@ -1,0 +1,83 @@
+#+TITLE: API index
+=cl-nix-forge.lib.${system}= is a flat attrset. The table maps each export to its detailed reference and implementation module.
+
+The *Module* column names the implementation module, with paths relative to =lib/=. Modules under =core/= contain core APIs; modules under =batteries/= contain optional convenience APIs for common downstream flake patterns.
+
+* Building systems
+See [[file:building.org][Building systems]].
+
+| Function                                                             | Module                     | Summary                                                    |
+|----------------------------------------------------------------------+----------------------------+------------------------------------------------------------|
+| [[file:building.org::*=lispDerivation=][=lispDerivation=]]           | =core/asdf-derivation.nix= | Build and test one or more ASDF systems from a source tree |
+| [[file:building.org::*=lispMultiDerivation=][=lispMultiDerivation=]] | =core/asdf-derivation.nix= | Several systems from one source tree, deduplicated         |
+| [[file:building.org::*=mkLispSource=][=mkLispSource=]]               | =core/source.nix=          | The =src= a Lisp build should see, as an allowlist         |
+| [[file:building.org::*=lispWithSystems=][=lispWithSystems=]]         | =core/asdf-derivation.nix= | A Lisp binary wrapped so it can load the given systems     |
+| [[file:building.org::*=lispScript=][=lispScript=]]                   | =core/asdf-derivation.nix= | Package a Lisp script with that dependency environment     |
+
+* Dependencies and native libraries
+See [[file:dependencies.org][Dependencies and native libraries]].
+
+| Function                                                                           | Module              | Summary                                                |
+|------------------------------------------------------------------------------------+---------------------+--------------------------------------------------------|
+| [[file:dependencies.org::*=fromDerivation=][=fromDerivation=]]                     | =core/external.nix= | Wrap any Nix derivation as a =lispDependencies= leaf   |
+| [[file:dependencies.org::*=fromNixpkgsLisp=][=fromNixpkgsLisp=]]                   | =core/external.nix= | Wrap a nixpkgs Lisp package, implementation required   |
+| [[file:dependencies.org::*=markNativeLibrary=][=markNativeLibrary=]]               | =core/native.nix=   | Declare a derivation a producer of a native library    |
+| [[file:dependencies.org::*=nativeLibraryPath=][=nativeLibraryPath=]]               | =core/native.nix=   | =<drv>/lib= directories, =:=-joined                    |
+| [[file:dependencies.org::*=nativeLibraryEnv=][=nativeLibraryEnv=]]                 | =core/native.nix=   | Those directories as a derivation =env= attrset        |
+| [[file:dependencies.org::*=nativeLibraryWrapperArgs=][=nativeLibraryWrapperArgs=]] | =core/native.nix=   | The same path as =makeWrapper= arguments               |
+| [[file:dependencies.org::*=libraryPathVar=][=libraryPathVar=]]                     | =core/native.nix=   | =LD_LIBRARY_PATH= or =DYLD_LIBRARY_PATH= for this host |
+
+* Checks and coverage
+See [[file:checks.org][Checks and coverage]].
+
+| Function                                                         | Module                   | Summary                                                                          |
+|------------------------------------------------------------------+--------------------------+----------------------------------------------------------------------------------|
+| [[file:checks.org::*=mkTestCheck=][=mkTestCheck=]]               | =batteries/checks.nix=   | A named check running the derivation's =asdf:test-system=                        |
+| [[file:checks.org::*=mkScriptCheck=][=mkScriptCheck=]]           | =core/script-check.nix=  | A check through an arbitrary Lisp entry point                                    |
+| [[file:checks.org::*=mkCommandCheck=][=mkCommandCheck=]]         | =batteries/checks.nix=   | Run a command, assert its artifacts, publish them as =$out=                      |
+| [[file:checks.org::*=mkCheckMatrix=][=mkCheckMatrix=]]           | =core/matrix.nix=        | The same suite under several Lisp implementations                                |
+| [[file:checks.org::*=mkCoverageReport=][=mkCoverageReport=]]     | =batteries/coverage.nix= | An sb-cover HTML report as a derivation (SBCL only)                              |
+| [[file:checks.org::*=mkFeatureLintCheck=][=mkFeatureLintCheck=]] | =batteries/checks.nix=   | Statically check feature declarations, package boundaries, glossary, and exports |
+| [[file:checks.org::*=mkOrphanTestCheck=][=mkOrphanTestCheck=]]   | =batteries/checks.nix=   | Compare test-root Lisp files with the combined ASDF test-system components       |
+
+* Flake outputs and delivery
+See [[file:outputs.org][Flake outputs and delivery]].
+
+| Function                                                  | Module                        | Summary                                                   |
+|-----------------------------------------------------------+-------------------------------+-----------------------------------------------------------|
+| [[file:outputs.org::*=mkPackageFlake=][=mkPackageFlake=]] | =batteries/package-flake.nix= | Assemble a package's flake outputs from one argument set  |
+| [[file:outputs.org::*=mkExecutable=][=mkExecutable=]]     | =batteries/app.nix=           | Deliver a standalone binary via =asdf:program-op=         |
+| [[file:outputs.org::*=mkApp=][=mkApp=]]                   | =batteries/outputs.nix=       | A flake =apps.<system>.<name>= entry for a derivation     |
+| [[file:outputs.org::*=mkTestApp=][=mkTestApp=]]           | =batteries/outputs.nix=       | =nix run .#test=, running the repo's =run-tests.lisp=     |
+| [[file:outputs.org::*=mkOverlay=][=mkOverlay=]]           | =batteries/outputs.nix=       | =overlays.default=, naming packages by their own =pname=  |
+| [[file:outputs.org::*=mkDevShell=][=mkDevShell=]]         | =batteries/devshell.nix=      | A =nix develop= shell with the resolved registry exported |
+| [[file:outputs.org::*=mkOrgsiteDocs=][=mkOrgsiteDocs=]]         | =batteries/docs.nix=          | An orgsite site as a package                       |
+| [[file:outputs.org::*=collect=][=collect=]]               | =batteries/siblings.nix=      | Pull named sibling packages out of flake inputs           |
+
+* Reading a =.asd=
+See [[file:versions.org][Reading a =.asd=]].
+
+| Function                                                                 | Module                  | Summary                                                            |
+|--------------------------------------------------------------------------+-------------------------+--------------------------------------------------------------------|
+| [[file:versions.org::*=fromAsdSystem=][=fromAsdSystem=]]                 | =batteries/version.nix= | The =:version= a =.asd= declares, as one string                    |
+| [[file:versions.org::*=asdSystemVersions=][=asdSystemVersions=]]         | =batteries/version.nix= | The same extraction, keyed by system name                          |
+| [[file:versions.org::*=asdSystemDependencies=][=asdSystemDependencies=]] | =batteries/version.nix= | The =:depends-on= names, keyed by system, for a given =*features*= |
+
+* Internals
+See [[file:internals.org][Internals]]. These helpers support =cl-nix-forge='s own modules. Downstream flakes usually call the documented builders above.
+
+| Function                                                    | Module           | Summary                                                    |
+|-------------------------------------------------------------+------------------+------------------------------------------------------------|
+| [[file:internals.org::*=ancestryWalker=][=ancestryWalker=]] | =core/dedup.nix= | The dependency walk that collapses same-source derivations |
+| [[file:internals.org::*=unionAttrsBy=][=unionAttrsBy=]]     | =core/dedup.nix= | Union attrsets, folding collisions through a combiner      |
+
+* Keeping this page honest
+This index has a linked row for each of the 32 attributes exported by =lib/default.nix=. From the repository root, with =<nixpkgs>= available via =NIX_PATH=, the following command prints the exported names for use when updating or reviewing the table:
+
+#+begin_src sh
+nix eval --impure --json --expr \
+  'let pkgs = import <nixpkgs> {}; in builtins.attrNames
+     (import ./lib/default.nix { inherit (pkgs) lib; inherit pkgs; })'
+#+end_src
+
+When adding an export, add a row here and a detailed section on the reference page for its group. =checks.api-index-contract= in =flake.nix= requires every exported attribute to appear in a linked row. =orgsite build= (=checks.docs=) checks that each link target resolves. These checks do not reject stale rows or verify that a resolved section documents the linked function, so review those details when updating the index.

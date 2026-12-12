@@ -1,0 +1,2 @@
+#+TITLE: greeter
+A single-system Common Lisp library used by cl-nix-forge's =examples/simple-library= to exercise =fromAsdSystem=, =mkTestCheck=, =mkOrgsiteDocs=, and =mkDevShell= end to end.

@@ -2,6 +2,7 @@
   cl,
   pkgs,
   lib,
+  orgsite,
 }:
 let
   version = cl.fromAsdSystem ./greeter.asd;
@@ -207,7 +208,10 @@ in
         touch "$out"
       '';
 
-  checks.greeter-docs = cl.mkDocsSite { root = ./docs; };
+  checks.greeter-docs = cl.mkOrgsiteDocs {
+    root = ./docs;
+    orgsite = orgsite.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
 
   devShells.greeter = cl.mkDevShell { drv = greeter; };
 }

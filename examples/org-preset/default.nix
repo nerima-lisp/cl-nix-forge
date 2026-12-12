@@ -4,6 +4,7 @@
   cl,
   pkgs,
   lib,
+  orgsite,
 }:
 let
   system = pkgs.stdenv.hostPlatform.system;
@@ -48,7 +49,17 @@ let
     };
   };
 
-  preset = args: cl.mkPackageFlake (common // args);
+  preset =
+    args:
+    cl.mkPackageFlake (
+      common
+      // args
+      // lib.optionalAttrs (args ? docs) {
+        docs = args.docs // {
+          inherit orgsite;
+        };
+      }
+    );
 
   # treefmt-nix is not among the arguments flake.nix passes an example
   # (`{ cl, pkgs, lib }`), and `mkPackageFlake` takes `evalModule` rather than
@@ -97,11 +108,8 @@ let
     treefmt = treefmtStub;
   };
 
-  # cl-weave's shape: the site is rooted at the repository because its
-  # changelog page snippet-includes the top-level CHANGELOG.md, and
-  # `pymdownx.snippets` resolves against the directory mkdocs runs in. Only
-  # `mkDocsSite`'s own arguments change -- the preset needs no second code
-  # path for it, which is the point.
+  # Verify fileset includes the root changelog in the source, not in a page;
+  # orgsite does not support file inclusion in page content.
   repoRootedDocs = preset {
     docs = {
       root = ./.;
@@ -109,7 +117,7 @@ let
         ./docs-repo-rooted
         ./CHANGELOG.md
       ];
-      mkdocsYmlName = "docs-repo-rooted/mkdocs.yml";
+      siteDir = "docs-repo-rooted";
     };
   };
 
@@ -377,15 +385,16 @@ in
 
   checks.org-preset-generated-docs-check = flake.checks.${system}.docs;
 
-  # The repo-rooted docs really read a file from outside docs/: the changelog
-  # page is a snippet include, and `check_paths: true` in that site's
-  # mkdocs.yml turns a missing target into a build failure rather than an
-  # empty section.
   checks.org-preset-repo-rooted-docs =
-    pkgs.runCommand "org-preset-repo-rooted-docs" { site = repoRootedDocs.packages.${system}.docs; }
+    pkgs.runCommand "org-preset-repo-rooted-docs"
+      {
+        site = repoRootedDocs.packages.${system}.docs;
+        source = repoRootedDocs.packages.${system}.docs.src;
+      }
       ''
         test -f "$site/index.html"
-        grep -q FORGE-PRESET-CHANGELOG-MARKER "$site/changelog/index.html"
+        test -f "$site/changelog/index.html"
+        grep -q FORGE-PRESET-CHANGELOG-MARKER "$source/CHANGELOG.md"
         touch "$out"
       '';
 

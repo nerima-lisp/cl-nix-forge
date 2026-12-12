@@ -1,0 +1,7 @@
+#+TITLE: forge-preset repo-rooted
+#+DESCRIPTION: Example documentation
+#+SITE_URL: https://example.org/forge-preset/
+#+REPO_URL: https://github.com/nerima-lisp/cl-nix-forge
+
+- [[file:src/index.org][Home]]
+- [[file:src/changelog.org][Changelog]]

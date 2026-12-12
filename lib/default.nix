@@ -67,7 +67,7 @@ in
     mkOrphanTestCheck
     ;
   inherit (coverage) mkCoverageReport;
-  inherit (docs) mkDocsSite;
+  inherit (docs) mkOrgsiteDocs;
   inherit (devshell) mkDevShell;
   inherit (siblings) collect;
   inherit (packageFlake) mkPackageFlake;

@@ -36,12 +36,7 @@ jobs:
           cachix-cache: ${{ vars.CACHIX_CACHE }}
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      # `packages.docs` is this library's own `mkDocsSite` building this
-      # library's own site, so a docs failure here is also a defect report
-      # against `lib/batteries/docs.nix`. It runs `mkdocs build --strict`, so a
-      # broken link or a page missing from the nav fails the build. `cp -rL`
-      # dereferences the store symlink, and the chmod makes the copy writable
-      # for the upload action.
+      # The docs package builds the site with orgsite.
       - name: Build documentation
         run: |
           set -euo pipefail

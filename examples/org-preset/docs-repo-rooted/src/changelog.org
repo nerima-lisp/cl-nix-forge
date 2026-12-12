@@ -1,0 +1,2 @@
+#+TITLE: Changelog
+See the source changelog at the repository root.

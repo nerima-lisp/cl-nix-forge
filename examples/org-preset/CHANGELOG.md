@@ -1,6 +1,4 @@
 ## [0.5.3] - 2026-07-29
 
-- Lives at the repository root, outside `docs/`: the repo-rooted
-  docs site snippet-includes this file, which only resolves when
-  `mkDocsSite`'s `fileset` escape hatch reaches outside the docs directory.
+- Lives at the repository root, outside the docs directory, to test source inclusion.
 - FORGE-PRESET-CHANGELOG-MARKER

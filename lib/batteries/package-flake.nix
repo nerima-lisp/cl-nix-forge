@@ -92,7 +92,7 @@ let
 
   # Same rule for the docs site: its version is the .asd's, full stop.
   # `pname` and `meta` are NOT owned here -- a docs site legitimately carries
-  # its own name and description, and `mkDocsSite` already takes both.
+  # its own name and description, and `mkOrgsiteDocs` already takes both.
   ownedDocsArgs = [ "version" ];
 
   rejectOwned =
@@ -251,13 +251,10 @@ in
   #                      gate CI runs cannot drift apart.
   #   timeoutSeconds  -- Int ? 600, killAfterSeconds :: Int ? 30.
   #
-  #   docs        -- attrs ? null. `mkDocsSite` arguments; `null` omits the
-  #                  docs package AND its check entirely. `{ root = ./docs; }`
-  #                  is the common case (cl-prolog-kit, cl-json-kit); a repo whose
-  #                  pages read a file outside docs/ (cl-weave) passes
-  #                  `root = ./.` with a `fileset` and
-  #                  `mkdocsYmlName = "docs/mkdocs.yml"`.
-  #                  `pname` and `version` are filled in for both.
+  #   docs        -- attrs ? null. `mkOrgsiteDocs` arguments; `null` omits the
+  #                  docs package AND its check entirely. Set `root = ./docs;`
+  #                  and `orgsite = inputs.orgsite;`. The preset selects the
+  #                  package for each system and fills in `pname` and `version`.
   #   treefmt     -- { evalModule, module ? <nix-only default> } ? null.
   #                  `evalModule` is `treefmt-nix.lib.evalModule`, taken as an
   #                  argument rather than closed over: cl-nix-forge's own
@@ -472,7 +469,7 @@ in
                 owned = ownedDocsArgs;
                 given = docs;
               };
-              cl.mkDocsSite (
+              cl.mkOrgsiteDocs (
                 {
                   pname = "${pname}-docs";
                   # The package's own meta, minus `mainProgram` -- a rendered
@@ -480,11 +477,12 @@ in
                   # `lib.getExe` on the docs package resolve to a path that
                   # does not exist.
                   meta = (removeAttrs meta [ "mainProgram" ]) // {
-                    description = "Rendered MkDocs (Material) documentation for ${pname}";
+                    description = "Rendered orgsite documentation for ${pname}";
                   };
                 }
-                // docs
+                // (removeAttrs docs [ "orgsite" ])
                 // {
+                  orgsite = docs.orgsite.packages.${system}.default;
                   inherit version;
                 }
               );
@@ -530,11 +528,7 @@ in
             lispDependencies = resolvedDependencies ++ resolvedCheckDependencies;
           };
 
-          # `mkDocsSite` already builds with `--strict`, so a broken link or
-          # a page missing from the nav fails before this. The extra
-          # assertion catches the other half: a --strict build that succeeded
-          # while emitting nothing. cl-prolog-kit wrote this by hand; cl-json-kit
-          # and cl-weave re-exported the package and did not.
+          # Verify that the generated site contains its home page.
           docsCheck =
             if docsSite == null then
               null

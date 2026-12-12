@@ -2,6 +2,7 @@
   cl,
   pkgs,
   lib,
+  orgsite,
 }:
 let
   version = cl.fromAsdSystem ./forge-demo.asd;
@@ -11,7 +12,7 @@ let
   src = cl.mkLispSource { root = ./.; };
 
   # Both escape hatches are covered by this example. `include` opts
-  # in a tree the build reads (here the docs a `mkDocsSite` rooted
+  # in a tree the build reads (here the docs a `mkOrgsiteDocs` rooted
   # at the repo would need); `exclude` subtracts last, for a delivery that
   # should not carry its own test sources.
   srcWithDocs = cl.mkLispSource {
@@ -43,8 +44,9 @@ let
     imageRequires = [ "sb-cover" ];
   };
 
-  docs = cl.mkDocsSite {
+  docs = cl.mkOrgsiteDocs {
     root = ./docs;
+    orgsite = orgsite.packages.${pkgs.stdenv.hostPlatform.system}.default;
     pname = "forge-demo-docs";
     inherit version;
     meta = {
@@ -124,11 +126,11 @@ in
         test ! -e "$plain/coverage-report-local"
 
         # Dropped: everything else that is not Lisp source, tracked or not.
-        test ! -e "$plain/NOTES.md"
+        test ! -e "$plain/NOTES.org"
         test ! -e "$plain/docs"
 
         # `include` adds a tree back without re-admitting the junk beside it.
-        test -f "$withDocs/docs/mkdocs.yml"
+        test -f "$withDocs/docs/orgsite.org"
         test -f "$withDocs/forge-demo.asd"
         test ! -e "$withDocs/stale-image.core"
 
@@ -210,11 +212,11 @@ in
       '';
 
   checks.forge-demo-docs =
-    assert lib.assertMsg (docs.pname == "forge-demo-docs") "mkDocsSite ignored `pname`";
-    assert lib.assertMsg (docs.version == version) "mkDocsSite ignored `version`";
+    assert lib.assertMsg (docs.pname == "forge-demo-docs") "mkOrgsiteDocs ignored `pname`";
+    assert lib.assertMsg (docs.version == version) "mkOrgsiteDocs ignored `version`";
     assert lib.assertMsg (
       docs.meta.homepage == "https://github.com/nerima-lisp/cl-nix-forge"
-    ) "mkDocsSite ignored `meta`";
+    ) "mkOrgsiteDocs ignored `meta`";
     pkgs.runCommand "forge-demo-docs" { site = docs; } ''
       test -f "$site/index.html"
       # The caller's identity really reaches the store path, rather than the
