@@ -94,7 +94,7 @@ let
               # The gate must see the UNFILTERED tree: `mkLispSource` drops
               # every non-Lisp file, and a formatting gate that never sees
               # flake.nix is not a gate.
-              test -f "$tree/CHANGELOG.md"
+              test -f "$tree/CHANGELOG.org"
               echo "$marker" > "$out"
             '';
       };
@@ -115,7 +115,7 @@ let
       root = ./.;
       fileset = lib.fileset.unions [
         ./docs-repo-rooted
-        ./CHANGELOG.md
+        ./CHANGELOG.org
       ];
       siteDir = "docs-repo-rooted";
     };
@@ -394,7 +394,7 @@ in
       ''
         test -f "$site/index.html"
         test -f "$site/changelog/index.html"
-        grep -q FORGE-PRESET-CHANGELOG-MARKER "$source/CHANGELOG.md"
+        grep -q FORGE-PRESET-CHANGELOG-MARKER "$source/CHANGELOG.org"
         touch "$out"
       '';
 
