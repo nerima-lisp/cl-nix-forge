@@ -31,7 +31,7 @@ The caller is expected to store the /result/ as =me='s own =passthru.ancestry=, 
 
 =deps=
 
-: The flattened, deduplicated list of every transitive dependency derivation, excluding =me=.
+: The flattened, deduplicated list of every transitive dependency derivation, excluding =me=. Entries are ordered by =name=, or =pname= when =name= is absent; entries with the same name or no name are ordered by key.
 
 =merge=
 
