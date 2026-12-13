@@ -65,6 +65,14 @@ jobs:
       - name: Evaluate checks for every declared system
         run: nix flake check --no-build --no-write-lock-file
 
+      - name: Compare check derivations across evaluations
+        continue-on-error: true
+        shell: bash
+        run: |
+          nix eval --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-a.json"
+          nix eval --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-b.json"
+          python3 -c 'import json,sys; a,b=(json.load(open(p)) for p in sys.argv[1:]); changed=[k for k in a if a[k]!=b[k]]; print("CHECKS",len(a),len(b),"CHANGED",len(changed)); print("\n".join(changed)); sys.exit(bool(changed))' "$RUNNER_TEMP/checks-a.json" "$RUNNER_TEMP/checks-b.json"
+
       - name: Build every check for the host system
         shell: bash
         run: |
