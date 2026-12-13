@@ -33,11 +33,15 @@ while queue and len(seen) < 100:
         return path.rsplit("/", 1)[-1].split("-", 1)[-1]
     xi = collections.defaultdict(list)
     yi = collections.defaultdict(list)
-    for path in x.pop("inputDrvs", {}):
+    xinputs = x.pop("inputs", {})
+    yinputs = y.pop("inputs", {})
+    if xinputs.get("srcs") != yinputs.get("srcs"):
+        print(f"INPUT SOURCES A {xinputs.get('srcs')} B {yinputs.get('srcs')}", flush=True)
+    for path in x.pop("inputDrvs", xinputs.get("drvs", {})):
         if not path.startswith("/"):
             path = "/nix/store/" + path
         xi[key(path)].append(path)
-    for path in y.pop("inputDrvs", {}):
+    for path in y.pop("inputDrvs", yinputs.get("drvs", {})):
         if not path.startswith("/"):
             path = "/nix/store/" + path
         yi[key(path)].append(path)
