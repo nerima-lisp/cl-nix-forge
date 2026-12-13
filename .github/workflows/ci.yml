@@ -70,8 +70,8 @@ jobs:
         shell: bash
         run: |
           nix --version
-          nix eval --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-a.json"
-          nix eval --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-b.json"
+          nix eval --option lazy-trees false --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-a.json"
+          nix eval --option lazy-trees false --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-b.json"
           python3 .github/compare-check-drvs.py "$RUNNER_TEMP/checks-a.json" "$RUNNER_TEMP/checks-b.json"
 
       - name: Build every check for the host system
