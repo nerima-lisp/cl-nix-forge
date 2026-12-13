@@ -406,17 +406,17 @@
     "cl-http-kit": {
       "flake": false,
       "locked": {
-        "lastModified": 1797092863,
-        "narHash": "sha256-C89V0Un47A6jMHlCU39AxhFrTAYsEoXJPLgi49B6n7I=",
+        "lastModified": 1797152231,
+        "narHash": "sha256-8tl4PHo9Mo1NskCRYQHILoZ+arvzRaeeKfn/CuqDQdc=",
         "owner": "nerima-lisp",
         "repo": "cl-http-kit",
-        "rev": "1d5cb0da5a4fc8086064a8752adac8d7755c4285",
+        "rev": "f0d7a5362d9f09eede5468934c7dc1a25cf57bc7",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
+        "ref": "v0.6.0",
         "repo": "cl-http-kit",
-        "rev": "1d5cb0da5a4fc8086064a8752adac8d7755c4285",
         "type": "github"
       }
     },
@@ -804,17 +804,17 @@
     "cl-org-kit_2": {
       "flake": false,
       "locked": {
-        "lastModified": 1797119549,
-        "narHash": "sha256-LuqbNnIF/TDJF7dhyTkPP0zwu9AP4XeYySsleOyZBGc=",
+        "lastModified": 1797152207,
+        "narHash": "sha256-vx+fnfDBugCBw7zwr6tuVkY+WaNzQD+P27GBpws6QHo=",
         "owner": "nerima-lisp",
         "repo": "cl-org-kit",
-        "rev": "ec1a78745d2f9592716fc589400e159d16a3d9a6",
+        "rev": "f10271869c45ca8e65661e6ac4f642111abfe088",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
+        "ref": "v0.3.5",
         "repo": "cl-org-kit",
-        "rev": "ec1a78745d2f9592716fc589400e159d16a3d9a6",
         "type": "github"
       }
     },
@@ -1304,17 +1304,17 @@
         "treefmt-nix": "treefmt-nix_25"
       },
       "locked": {
-        "lastModified": 1797128077,
-        "narHash": "sha256-beclA32m8NlV0kGuDGjfGBPz15OGaCNl0EwllQ5NOPs=",
+        "lastModified": 1797156732,
+        "narHash": "sha256-GiK+iQuSsUtVMvd9pxxOu78cs2+4Wj0DoWB44nmV5VE=",
         "owner": "nerima-lisp",
         "repo": "orgsite",
-        "rev": "e57a9120d82bb1c66a5e3b1a3910adb58b29a1c2",
+        "rev": "6aabfef01158580cca0ed8e4bfb9158a351ec873",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
+        "ref": "v0.1.0",
         "repo": "orgsite",
-        "rev": "e57a9120d82bb1c66a5e3b1a3910adb58b29a1c2",
         "type": "github"
       }
     },

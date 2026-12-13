@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    orgsite.url = "github:nerima-lisp/orgsite/e57a9120d82bb1c66a5e3b1a3910adb58b29a1c2";
+    orgsite.url = "github:nerima-lisp/orgsite/v0.1.0";
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
