@@ -225,6 +225,9 @@
           # names everything `lib/default.nix` exports is a fact about two
           # files, which no example built from a source tree can observe.
           suite = (mergeAttr "checks" contributors) // {
+            dedup-order-contract =
+              assert import ./lib/checks/dedup-order.nix { inherit (pkgs) lib; };
+              pkgs.runCommand "dedup-order-contract" { } "touch $out";
             version-extractor-contract = versionExtractorContract system;
             api-index-contract = apiIndexContract system;
             static-checker-contract = staticCheckerContract system;
