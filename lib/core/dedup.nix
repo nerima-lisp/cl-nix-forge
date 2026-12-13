@@ -83,7 +83,7 @@ in
       subtreeOf = drv: drv.ancestry._depsMap // entryFor drv;
       allSubtreesIncludingMe = unionAttrsBy (a: b: a.ancestry.merge b) (map subtreeOf dependencies);
       depsMap = removeAttrs allSubtreesIncludingMe [ myKey ];
-      depName = drv: drv.name or "${drv.pname}-${drv.version}";
+      depName = drv: drv.name or drv.pname or "";
       orderedKeys = builtins.sort (
         a: b:
         let
