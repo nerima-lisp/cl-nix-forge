@@ -65,30 +65,14 @@ jobs:
       - name: Evaluate checks for every declared system
         run: nix flake check --no-build --no-write-lock-file
 
-      - name: Diagnostic Nix version
-        continue-on-error: true
-        run: nix --version
-
-      - name: Diagnostic suite derivation path
+      - name: Compare check derivations across evaluations
         continue-on-error: true
         shell: bash
         run: |
-          drv="$(nix eval --raw .#checks.x86_64-linux.default.drvPath)"
-          printf "drvPath=%s\n" "$drv"
-          ls -la "$drv"
-
-      - name: Diagnostic suite build
-        continue-on-error: true
-        run: nix build --print-build-logs .#checks.x86_64-linux.default
-
-      - name: Diagnostic suite build without eval cache
-        continue-on-error: true
-        run: nix build --print-build-logs --option eval-cache false .#checks.x86_64-linux.default
-
-      - name: Diagnostic direct derivation build
-        continue-on-error: true
-        shell: bash
-        run: nix build --print-build-logs "$(nix eval --raw .#checks.x86_64-linux.default.drvPath)^*"
+          nix --version
+          nix eval --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-a.json"
+          nix eval --option eval-cache false --json .#checks.x86_64-linux --apply 'cs: builtins.mapAttrs (n: v: v.drvPath) cs' > "$RUNNER_TEMP/checks-b.json"
+          python3 .github/compare-check-drvs.py "$RUNNER_TEMP/checks-a.json" "$RUNNER_TEMP/checks-b.json"
 
       - name: Build every check for the host system
         shell: bash
