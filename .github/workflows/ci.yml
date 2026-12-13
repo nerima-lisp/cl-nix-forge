@@ -65,6 +65,31 @@ jobs:
       - name: Evaluate checks for every declared system
         run: nix flake check --no-build --no-write-lock-file
 
+      - name: Diagnostic Nix version
+        continue-on-error: true
+        run: nix --version
+
+      - name: Diagnostic suite derivation path
+        continue-on-error: true
+        shell: bash
+        run: |
+          drv="$(nix eval --raw .#checks.x86_64-linux.default.drvPath)"
+          printf "drvPath=%s\n" "$drv"
+          ls -la "$drv"
+
+      - name: Diagnostic suite build
+        continue-on-error: true
+        run: nix build --print-build-logs .#checks.x86_64-linux.default
+
+      - name: Diagnostic suite build without eval cache
+        continue-on-error: true
+        run: nix build --print-build-logs --option eval-cache false .#checks.x86_64-linux.default
+
+      - name: Diagnostic direct derivation build
+        continue-on-error: true
+        shell: bash
+        run: nix build --print-build-logs "$(nix eval --raw .#checks.x86_64-linux.default.drvPath)^*"
+
       - name: Build every check for the host system
         shell: bash
         run: |
