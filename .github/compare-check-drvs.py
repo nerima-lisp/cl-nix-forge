@@ -23,7 +23,8 @@ while queue and len(seen) < 100:
     try:
         def read(path):
             output = subprocess.check_output(["nix", "derivation", "show", path], text=True)
-            return next(iter(json.loads(output).values()))
+            data = json.loads(output)
+            return next(iter(data.get("derivations", data).values()))
         x, y = read(left), read(right)
     except (subprocess.CalledProcessError, ValueError, StopIteration) as exc:
         print(f"READ ERROR {exc}", flush=True)
@@ -33,8 +34,12 @@ while queue and len(seen) < 100:
     xi = collections.defaultdict(list)
     yi = collections.defaultdict(list)
     for path in x.pop("inputDrvs", {}):
+        if not path.startswith("/"):
+            path = "/nix/store/" + path
         xi[key(path)].append(path)
     for path in y.pop("inputDrvs", {}):
+        if not path.startswith("/"):
+            path = "/nix/store/" + path
         yi[key(path)].append(path)
     for name in sorted(xi.keys() | yi.keys()):
         l, r = sorted(xi[name]), sorted(yi[name])
